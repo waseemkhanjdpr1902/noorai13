@@ -1,0 +1,78 @@
+/* ============================================================
+   NoorAI — Design Tokens v2
+   Theme: Warm Forest — Deep emerald + antique gold + parchment
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ── Brand Palette ── */
+  --gold:          #c9922a;
+  --gold-light:    #e8b84a;
+  --gold-dim:      #7a5a18;
+  --gold-pale:     rgba(201,146,42,0.13);
+
+  /* Deep emerald greens (replace navy) */
+  --navy:          #071510;
+  --navy-mid:      #0d2018;
+  --navy-card:     #102518;
+  --navy-light:    #163020;
+  --navy-border:   #1f3d28;
+
+  /* Warm text (replace blue-grey) */
+  --cream:         #f0e6d0;
+  --cream-dim:     #b8a888;
+  --white:         #faf6ef;
+  --text-primary:  #f0e6d0;
+  --text-secondary: #c8b898;
+  --text-muted:    #7a8f78;
+  --text-faint:    #4a5c48;
+
+  /* Accents */
+  --emerald:       #1a6b42;
+  --emerald-light: #228b56;
+  --rose:          #b56a4a;
+
+  /* Semantic */
+  --error:         #d4523c;
+  --error-bg:      rgba(212,82,60,0.1);
+  --success:       #3a9e5f;
+  --success-bg:    rgba(58,158,95,0.1);
+  --warning:       #c9922a;
+
+  /* ── Typography — NEW FONTS ── */
+  --font-display:  'Cormorant Garamond', 'Georgia', serif;
+  --font-body:     'Cormorant Garamond', Georgia, serif;
+  --font-ui:       'Outfit', system-ui, sans-serif;
+  --font-arabic:   'Noto Naskh Arabic', serif;
+  --font-mono:     'Fira Code', monospace;
+
+  /* Spacing */
+  --space-1: .25rem; --space-2: .5rem;  --space-3: .75rem;
+  --space-4: 1rem;   --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem;   --space-10: 2.5rem; --space-12: 3rem;
+  --space-16: 4rem;  --space-20: 5rem;   --space-24: 6rem;
+
+  /* Radii */
+  --radius-sm: 4px; --radius: 10px; --radius-md: 14px;
+  --radius-lg: 20px; --radius-xl: 28px; --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs:   0 1px 4px rgba(0,0,0,0.4);
+  --shadow-sm:   0 2px 8px rgba(0,0,0,0.45);
+  --shadow-md:   0 4px 20px rgba(0,0,0,0.5);
+  --shadow-lg:   0 8px 40px rgba(0,0,0,0.6);
+  --shadow-gold: 0 0 40px rgba(201,146,42,0.2);
+  --shadow-glow: 0 0 60px rgba(201,146,42,0.3);
+
+  /* Transitions */
+  --t-fast: .15s ease; --t-base: .25s ease;
+  --t-slow: .4s ease;  --t-slower: .6s ease;
+
+  /* Z-index */
+  --z-base: 1; --z-nav: 50; --z-sticky: 100;
+  --z-dropdown: 200; --z-overlay: 300; --z-modal: 400; --z-toast: 500;
+
+  /* Layout */
+  --sidebar-w: 260px;
+  --header-h:  64px;
+}

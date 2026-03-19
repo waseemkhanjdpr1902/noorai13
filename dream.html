@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Islamic Dream Interpreter — NoorAI</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/vars.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+*{box-sizing:border-box}
+
+/* ── App layout ── */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:260px;flex-shrink:0;background:rgba(7,21,16,.98);border-right:1px solid rgba(201,146,42,.1);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .3s}
+.sidebar-logo{padding:1.25rem 1.25rem 1rem;border-bottom:1px solid rgba(201,146,42,.08)}
+.sidebar-logo .logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#7a5e10);display:flex;align-items:center;justify-content:center;font-family:var(--font-arabic);font-size:1.2rem;color:#000;font-weight:700}
+.logo-text{font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:var(--cream)}
+.logo-text span{color:var(--gold)}
+.sidebar-nav{flex:1;overflow-y:auto;padding:1rem .75rem;display:flex;flex-direction:column;gap:2px}
+.sidebar-section{font-family:var(--font-ui);font-size:.62rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(201,146,42,.4);padding:.8rem .5rem .25rem;display:block}
+.sidebar-link{display:flex;align-items:center;gap:.7rem;padding:.62rem .75rem;border-radius:10px;text-decoration:none;font-family:var(--font-ui);font-size:.875rem;color:var(--text-muted);transition:all .2s}
+.sidebar-link .icon{font-size:1rem;width:20px;text-align:center}
+.sidebar-link:hover{background:rgba(201,146,42,.07);color:var(--cream)}
+.sidebar-link.active{background:rgba(201,146,42,.12);color:var(--gold);font-weight:500}
+.sidebar-footer{padding:1rem;border-top:1px solid rgba(255,255,255,.05)}
+.sidebar-user{display:flex;align-items:center;gap:.65rem}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#7a5e10);display:flex;align-items:center;justify-content:center;font-family:var(--font-ui);font-size:.85rem;font-weight:700;color:#000;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-family:var(--font-ui);font-size:.82rem;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-plan{font-family:var(--font-ui);font-size:.68rem;color:var(--gold)}
+.btn-icon{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1rem;padding:.25rem;border-radius:6px;transition:color .2s}
+.btn-icon:hover{color:var(--cream)}
+.sidebar-overlay{display:none;position:fixed;inset:0;z-index:190;background:rgba(0,0,0,.7)}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+}
+.app-main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+@media(max-width:900px){.app-main{margin-left:0}}
+
+/* ── Dream page ── */
+.dream-page{padding:0;display:flex;flex-direction:column;min-height:100vh;position:relative;overflow:hidden}
+
+/* Stars bg */
+.dream-stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dream-star{position:absolute;border-radius:50%;background:rgba(201,146,42,.5);animation:tw var(--d,3s) ease-in-out infinite var(--dl,0s)}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.9;transform:scale(1.4)}}
+.crescent-bg{position:fixed;right:-80px;top:-80px;width:350px;height:350px;opacity:.04;z-index:0;pointer-events:none}
+
+/* Mobile bar */
+.mob-bar{display:none;align-items:center;gap:1rem;padding:1rem 1.25rem;border-bottom:1px solid rgba(201,146,42,.1);background:rgba(7,21,16,.95);position:sticky;top:0;z-index:50}
+@media(max-width:900px){.mob-bar{display:flex}}
+.mob-ham{background:none;border:none;color:var(--cream);font-size:1.35rem;cursor:pointer}
+.mob-bar-title{font-family:var(--font-display);font-size:1rem;color:var(--cream);font-weight:600}
+
+/* Content */
+.dream-content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;max-width:800px;margin:0 auto;width:100%;padding:2.5rem 2rem 5rem}
+@media(max-width:700px){.dream-content{padding:1.5rem 1rem 4rem}}
+
+/* Header */
+.dream-header{text-align:center;margin-bottom:2.5rem;padding-bottom:2rem;border-bottom:1px solid rgba(201,146,42,.12)}
+.dream-header-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem 1rem;border-radius:50px;border:1px solid rgba(201,146,42,.25);background:rgba(201,146,42,.07);font-family:var(--font-ui);font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:1.25rem}
+.dream-header-arabic{font-family:var(--font-arabic);font-size:1.5rem;color:var(--gold);margin-bottom:.6rem;line-height:1.6;opacity:.85}
+.dream-header h1{font-family:var(--font-display);font-size:clamp(1.8rem,3.5vw,2.5rem);color:var(--cream);font-weight:700;margin-bottom:.6rem;line-height:1.15}
+.dream-header h1 em{color:var(--gold);font-style:italic}
+.dream-header p{font-family:var(--font-ui);font-size:.9rem;color:var(--text-muted);max-width:520px;margin:0 auto;line-height:1.6}
+
+/* Ibn Sirin credit */
+.ibn-sirin-card{display:flex;align-items:center;gap:1rem;background:rgba(201,146,42,.05);border:1px solid rgba(201,146,42,.15);border-radius:14px;padding:1rem 1.25rem;margin-bottom:2rem}
+.isc-icon{font-size:2rem;flex-shrink:0}
+.isc-text h4{font-family:var(--font-display);font-size:.95rem;font-weight:600;color:var(--cream);margin-bottom:2px}
+.isc-text p{font-family:var(--font-ui);font-size:.78rem;color:var(--text-muted);line-height:1.5}
+
+/* Input area */
+.dream-input-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:20px;overflow:hidden;margin-bottom:1.5rem}
+.dream-input-header{padding:1rem 1.25rem;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:.75rem}
+.dream-input-header .dih-icon{font-size:1.2rem}
+.dream-input-header h3{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--cream)}
+.dream-input-header span{font-family:var(--font-ui);font-size:.72rem;color:var(--text-muted);margin-left:auto}
+
+/* Category pills */
+.dream-cats{display:flex;flex-wrap:wrap;gap:.45rem;padding:.85rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.dream-cat-btn{padding:.3rem .85rem;border-radius:50px;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--text-muted);font-family:var(--font-ui);font-size:.75rem;cursor:pointer;transition:all .2s}
+.dream-cat-btn.active{background:rgba(201,146,42,.12);border-color:rgba(201,146,42,.3);color:var(--gold)}
+
+/* Textarea */
+.dream-textarea{width:100%;padding:1.25rem;background:transparent;border:none;color:var(--cream);font-family:var(--font-ui);font-size:.92rem;line-height:1.7;resize:none;outline:none;min-height:160px}
+.dream-textarea::placeholder{color:var(--text-faint)}
+
+.dream-input-footer{padding:.85rem 1.25rem;border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between}
+.dream-char-count{font-family:var(--font-ui);font-size:.72rem;color:var(--text-muted)}
+.dream-hints{display:flex;gap:.5rem}
+.dream-hint{padding:.28rem .75rem;border-radius:50px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:var(--text-muted);font-family:var(--font-ui);font-size:.72rem;cursor:pointer;transition:all .2s}
+.dream-hint:hover{border-color:rgba(201,146,42,.25);color:var(--gold)}
+
+/* Submit */
+.dream-submit-btn{width:100%;padding:.85rem;border-radius:14px;background:linear-gradient(135deg,var(--gold),#8a6010);border:none;color:#fff;font-family:var(--font-ui);font-size:.95rem;font-weight:600;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:.5rem;letter-spacing:.02em;box-shadow:0 4px 20px rgba(201,146,42,.25);margin-bottom:1.5rem}
+.dream-submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,146,42,.35)}
+.dream-submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.dream-submit-btn .spin{animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Result card */
+.dream-result{background:rgba(255,255,255,.025);border:1px solid rgba(201,146,42,.2);border-radius:20px;overflow:hidden;display:none;margin-bottom:2rem}
+.dream-result.show{display:block}
+.dr-header{background:linear-gradient(135deg,rgba(201,146,42,.1),rgba(201,146,42,.04));border-bottom:1px solid rgba(201,146,42,.12);padding:1rem 1.5rem;display:flex;align-items:center;gap:.75rem}
+.dr-header-icon{font-size:1.5rem}
+.dr-header-title{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--cream)}
+.dr-header-arabic{font-family:var(--font-arabic);font-size:.9rem;color:var(--gold);margin-left:auto}
+
+.dr-body{padding:1.75rem 1.5rem}
+.dr-section{margin-bottom:1.5rem}
+.dr-section:last-child{margin-bottom:0}
+.dr-section-label{font-family:var(--font-ui);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(201,146,42,.6);margin-bottom:.6rem;display:block}
+.dr-text{font-family:var(--font-display);font-size:1.1rem;line-height:1.85;color:var(--cream);font-weight:400}
+.dr-text strong{color:var(--gold);font-weight:600}
+.dr-text em{color:var(--text-secondary);font-style:italic}
+.dr-arabic-quote{font-family:var(--font-arabic);font-size:1.3rem;direction:rtl;text-align:right;color:var(--gold);background:rgba(201,146,42,.05);border-right:4px solid rgba(201,146,42,.4);padding:1rem 1.25rem;border-radius:8px;line-height:2.2;margin:1rem 0}
+.dr-hadith{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:1rem 1.25rem;margin-top:1rem}
+.dr-hadith-label{font-family:var(--font-ui);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:rgba(201,146,42,.5);margin-bottom:.35rem;display:block}
+.dr-hadith-text{font-family:var(--font-display);font-size:.95rem;color:var(--text-secondary);line-height:1.7;font-style:italic}
+.dr-hadith-source{font-family:var(--font-ui);font-size:.7rem;color:var(--gold);margin-top:.35rem}
+
+.dr-actions{display:flex;gap:.6rem;flex-wrap:wrap;padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.05)}
+.dr-action-btn{padding:.45rem 1rem;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--text-muted);font-family:var(--font-ui);font-size:.78rem;cursor:pointer;transition:all .2s}
+.dr-action-btn:hover{border-color:rgba(201,146,42,.3);color:var(--gold)}
+
+/* Disclaimer */
+.dream-disclaimer{background:rgba(201,146,42,.04);border:1px solid rgba(201,146,42,.12);border-radius:12px;padding:1rem 1.25rem}
+.dream-disclaimer p{font-family:var(--font-ui);font-size:.78rem;color:var(--text-muted);line-height:1.6}
+.dream-disclaimer strong{color:var(--gold)}
+
+/* History */
+.dream-history{margin-top:2.5rem}
+.dh-title{font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:var(--cream);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.dh-item{background:rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:1rem 1.25rem;margin-bottom:.75rem;cursor:pointer;transition:all .2s}
+.dh-item:hover{border-color:rgba(201,146,42,.2);background:rgba(201,146,42,.04)}
+.dh-date{font-family:var(--font-ui);font-size:.68rem;color:var(--text-muted);margin-bottom:.35rem}
+.dh-dream{font-family:var(--font-ui);font-size:.82rem;color:var(--text-secondary);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Loading animation */
+.dream-loading{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2.5rem;display:none}
+.dream-loading.show{display:flex}
+.moon-anim{font-size:2.5rem;animation:moonSpin 2s ease-in-out infinite}
+@keyframes moonSpin{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+.loading-text{font-family:var(--font-display);font-size:1rem;color:var(--text-muted);font-style:italic;text-align:center}
+.loading-dots::after{content:'';animation:dots 1.5s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}100%{content:''}}
+
+/* Error */
+.dream-error{background:rgba(212,82,60,.08);border:1px solid rgba(212,82,60,.2);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:none;font-family:var(--font-ui);font-size:.85rem;color:#e87060}
+.dream-error.show{display:block}
+
+/* Tips carousel */
+.dream-tips{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem}
+.tips-label{font-family:var(--font-ui);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:rgba(201,146,42,.5);margin-bottom:.75rem;display:block}
+.tip-item{font-family:var(--font-display);font-size:.95rem;color:var(--text-secondary);line-height:1.6;font-style:italic;display:none}
+.tip-item.active{display:block}
+</style>
+</head>
+<body>
+<div class="geo-pattern"></div>
+
+<!-- Stars -->
+<div class="dream-stars" id="dream-stars"></div>
+
+<!-- Crescent decoration -->
+<svg class="crescent-bg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M100 10 C55 10 20 45 20 95 C20 145 55 180 100 180 C75 165 58 138 58 108 C58 70 80 42 116 36 C110 31 106 27 100 10Z" fill="var(--gold)"/>
+</svg>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <a href="/dashboard" class="logo">
+        <div class="logo-mark">ن</div>
+        <span class="logo-text">Noor<span>AI</span></span>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section">Main</span>
+      <a href="/dashboard"    class="sidebar-link"><span class="icon">🏠</span> Dashboard</a>
+      <a href="/dream"        class="sidebar-link active"><span class="icon">🌙</span> Dream Interpreter</a>
+      <a href="/quran"        class="sidebar-link"><span class="icon">📖</span> Quran Reader</a>
+      <a href="/hadith"       class="sidebar-link"><span class="icon">📜</span> Hadith Library</a>
+      <a href="/tools"        class="sidebar-link"><span class="icon">🧰</span> Islamic Tools</a>
+      <span class="sidebar-section">Account</span>
+      <a href="/subscription" class="sidebar-link"><span class="icon">⭐</span> Upgrade</a>
+      <a href="/profile"      class="sidebar-link"><span class="icon">👤</span> Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sb-av">U</div>
+        <div class="user-info">
+          <div class="user-name" id="sb-nm">Loading…</div>
+          <div class="user-plan" id="sb-pl"></div>
+        </div>
+        <button class="btn-icon" data-action="logout">↩</button>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sb-ov"></div>
+
+  <main class="app-main">
+    <!-- Mobile bar -->
+    <div class="mob-bar">
+      <button class="mob-ham" id="mob-ham">☰</button>
+      <span class="mob-bar-title">🌙 Dream Interpreter</span>
+    </div>
+
+    <div class="dream-page">
+      <div class="dream-content">
+
+        <!-- Header -->
+        <div class="dream-header">
+          <div class="dream-header-badge">✦ Powered by Ibn Sirin Methodology + AI</div>
+          <div class="dream-header-arabic">تَفْسِيرُ الرُّؤْيَا</div>
+          <h1>Islamic <em>Dream</em> Interpreter</h1>
+          <p>Describe your dream in detail and receive an interpretation rooted in the Quran, Sunnah, and the classical methodology of Imam Ibn Sirin — the greatest dream interpreter in Islamic history.</p>
+        </div>
+
+        <!-- Ibn Sirin reference -->
+        <div class="ibn-sirin-card">
+          <div class="isc-icon">📚</div>
+          <div class="isc-text">
+            <h4>Based on Ibn Sirin's Methodology (رحمه الله)</h4>
+            <p>Muhammad ibn Sirin (653–729 CE) was the greatest Islamic dream interpreter. His book <em>Tafsir Al-Ahlam</em> is referenced alongside Quranic evidence and authentic Hadith — the Prophet ﷺ said: "A good dream is from Allah." (Bukhari 6984)</p>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="dream-tips">
+          <span class="tips-label">📿 Islamic Guidance on Dreams</span>
+          <div class="tip-item active">"The dreams of the believers are one of the forty-six parts of prophethood." — Sahih Bukhari 6987</div>
+          <div class="tip-item">"If one of you sees a dream he dislikes, let him spit to his left three times and seek refuge with Allah." — Sahih Muslim 2261</div>
+          <div class="tip-item">"Good dreams come from Allah. If any of you sees something he likes, let him not tell it except to one he loves." — Sahih Bukhari 6985</div>
+          <div class="tip-item">"Three types of dreams: glad tidings from Allah, what a man speaks to himself, and frightening dreams from Shaytan." — Tirmidhi 2280</div>
+        </div>
+
+        <!-- Error display -->
+        <div class="dream-error" id="dream-error"></div>
+
+        <!-- Input card -->
+        <div class="dream-input-card">
+          <div class="dream-input-header">
+            <span class="dih-icon">🌙</span>
+            <h3>Describe Your Dream</h3>
+            <span id="char-count">0 / 1000</span>
+          </div>
+
+          <!-- Category selection -->
+          <div class="dream-cats" id="dream-cats">
+            <button class="dream-cat-btn active" data-cat="">All Dreams</button>
+            <button class="dream-cat-btn" data-cat="water">Water / Sea</button>
+            <button class="dream-cat-btn" data-cat="death">Death / Burial</button>
+            <button class="dream-cat-btn" data-cat="animals">Animals</button>
+            <button class="dream-cat-btn" data-cat="flying">Flying</button>
+            <button class="dream-cat-btn" data-cat="quran">Quran / Prayer</button>
+            <button class="dream-cat-btn" data-cat="family">Family</button>
+            <button class="dream-cat-btn" data-cat="prophet">Prophet ﷺ</button>
+          </div>
+
+          <textarea class="dream-textarea" id="dream-input" maxlength="1000"
+            placeholder="Describe your dream in as much detail as possible. For example: 'I saw myself standing at the shore of a vast ocean at night. The moon was full and bright. I was wearing white clothes. The water was very calm and I felt peaceful. Suddenly a large fish swam near my feet...'"></textarea>
+
+          <div class="dream-input-footer">
+            <div class="dream-hints">
+              <button class="dream-hint" data-prompt="I saw myself making Wudu and praying in a beautiful mosque with green domes">Example 1</button>
+              <button class="dream-hint" data-prompt="I dreamt I was drinking fresh, sweet water from a river in a lush garden">Example 2</button>
+              <button class="dream-hint" data-prompt="I saw the moon split into two pieces and both halves fell to the earth">Example 3</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="dream-submit-btn" id="interpret-btn">
+          <span id="btn-text">🌙 Interpret My Dream</span>
+        </button>
+
+        <!-- Loading -->
+        <div class="dream-loading" id="dream-loading">
+          <div class="moon-anim">🌙</div>
+          <div class="loading-text">Consulting the wisdom of Ibn Sirin and the Quran<span class="loading-dots"></span></div>
+        </div>
+
+        <!-- Result -->
+        <div class="dream-result" id="dream-result">
+          <div class="dr-header">
+            <div class="dr-header-icon">✨</div>
+            <div class="dr-header-title">Dream Interpretation</div>
+            <div class="dr-header-arabic">تَفْسِيرُ الرُّؤْيَا</div>
+          </div>
+          <div class="dr-body" id="result-body"></div>
+          <div class="dr-actions">
+            <button class="dr-action-btn" id="save-dream-btn">🔖 Save Interpretation</button>
+            <button class="dr-action-btn" id="copy-dream-btn">📋 Copy Text</button>
+            <button class="dr-action-btn" id="new-dream-btn">🔄 New Dream</button>
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="dream-disclaimer">
+          <p><strong>Important Note:</strong> This tool provides educational Islamic dream interpretations based on classical scholarship. Dream interpretation in Islam is not a science of certainty — it is a probabilistic art (dhann). The same symbol may have different meanings for different people based on their state and context. Always consult a knowledgeable scholar for important matters. Dreams showing haram content should not be shared or acted upon.</p>
+        </div>
+
+        <!-- History -->
+        <div class="dream-history" id="dream-history"></div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireAuth();
+  const user = Auth.getCurrentUser();
+  if (!user) return;
+
+  document.getElementById('sb-av').textContent = (user.name||'U')[0].toUpperCase();
+  document.getElementById('sb-nm').textContent = user.name || 'User';
+  document.getElementById('sb-pl').textContent = (user.plan||'free').toUpperCase();
+
+  // ── Stars ─────────────────────────────────────────────────
+  const sf = document.getElementById('dream-stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'dream-star';
+    const sz = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*5}s;--dl:${Math.random()*6}s`;
+    sf.appendChild(s);
+  }
+
+  // ── Tips rotation ─────────────────────────────────────────
+  const tips = document.querySelectorAll('.tip-item');
+  let tipIdx = 0;
+  setInterval(() => {
+    tips[tipIdx].classList.remove('active');
+    tipIdx = (tipIdx + 1) % tips.length;
+    tips[tipIdx].classList.add('active');
+  }, 6000);
+
+  // ── Category pills ─────────────────────────────────────────
+  let selectedCat = '';
+  document.querySelectorAll('.dream-cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.dream-cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCat = btn.dataset.cat;
+    });
+  });
+
+  // ── Hint prompts ───────────────────────────────────────────
+  document.querySelectorAll('.dream-hint').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('dream-input').value = btn.dataset.prompt;
+      updateCount();
+    });
+  });
+
+  // ── Char count ─────────────────────────────────────────────
+  function updateCount() {
+    const len = document.getElementById('dream-input').value.length;
+    document.getElementById('char-count').textContent = `${len} / 1000`;
+  }
+  document.getElementById('dream-input').addEventListener('input', updateCount);
+
+  // ── Dream history ──────────────────────────────────────────
+  function getDreamHistory() {
+    try { return JSON.parse(localStorage.getItem('noorai_dreams') || '[]'); } catch { return []; }
+  }
+  function saveDream(dreamText, interpretation) {
+    const history = getDreamHistory();
+    history.unshift({ dream: dreamText.slice(0, 200), interpretation, date: new Date().toISOString() });
+    localStorage.setItem('noorai_dreams', JSON.stringify(history.slice(0, 20)));
+  }
+  function renderHistory() {
+    const history = getDreamHistory();
+    const el = document.getElementById('dream-history');
+    if (!history.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `
+      <div class="dh-title">🕰️ Recent Interpretations</div>
+      ${history.slice(0, 5).map(h => `
+        <div class="dh-item">
+          <div class="dh-date">${new Date(h.date).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'})}</div>
+          <div class="dh-dream">${h.dream}…</div>
+        </div>`).join('')}`;
+  }
+  renderHistory();
+
+  // ── Main interpret function ────────────────────────────────
+  const btn = document.getElementById('interpret-btn');
+  const btnText = document.getElementById('btn-text');
+  const loadingEl = document.getElementById('dream-loading');
+  const resultEl = document.getElementById('dream-result');
+  const errorEl = document.getElementById('dream-error');
+
+  btn.addEventListener('click', interpretDream);
+
+  async function interpretDream() {
+    const dreamText = document.getElementById('dream-input').value.trim();
+    if (!dreamText || dreamText.length < 20) {
+      errorEl.textContent = 'Please describe your dream in at least a few sentences for an accurate interpretation.';
+      errorEl.classList.add('show');
+      return;
+    }
+
+    errorEl.classList.remove('show');
+    resultEl.classList.remove('show');
+    btn.disabled = true;
+    btnText.innerHTML = '<span class="spin">🌙</span> Interpreting…';
+    loadingEl.classList.add('show');
+
+    const catContext = selectedCat ? `Category hint: ${selectedCat} related dream.` : '';
+
+    const prompt = `You are an expert Islamic dream interpreter following the methodology of Imam Muhammad ibn Sirin (رحمه الله), the greatest dream interpreter in Islamic history, combined with Quranic and Hadith evidence.
+
+A Muslim has described the following dream:
+"${dreamText}"
+${catContext}
+
+Please provide a structured Islamic interpretation following this EXACT format in your response (use these exact section headers):
+
+**OVERVIEW**
+[2-3 sentences summarizing the overall nature and tone of this dream from an Islamic perspective]
+
+**ARABIC VERSE**
+[Quote ONE relevant Quranic verse in Arabic that relates to the dream's theme]
+[English translation of that verse]
+[Surah name and ayah number]
+
+**DETAILED INTERPRETATION**
+[4-6 sentences interpreting the specific symbols and elements of this dream using Ibn Sirin's methodology. Reference what specific dream symbols traditionally mean in Islamic dream interpretation. Be specific about what the person saw.]
+
+**SPIRITUAL GUIDANCE**
+[2-3 sentences of practical Islamic guidance based on this dream. What action should the dreamer consider? What dua or practice is recommended?]
+
+**RELEVANT HADITH**
+[Quote ONE authentic hadith about dreams or related to the dream's theme with its source (Bukhari/Muslim number)]
+
+**CAUTION**
+[1-2 sentences reminding that dream interpretation is a probabilistic art, not certainty, and to consult scholars for major decisions]
+
+Be warm, scholarly, and rooted in authentic Islamic scholarship. Write with the eloquence befitting this sacred topic.`;
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 1500,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || `Server error ${response.status}`);
+      }
+
+      const data = await response.json();
+      const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+
+      if (!text) throw new Error('Empty response received');
+
+      displayResult(text, dreamText);
+      saveDream(dreamText, text);
+      renderHistory();
+
+    } catch (err) {
+      console.error('Dream interpretation error:', err);
+      errorEl.textContent = `Could not interpret dream: ${err.message}. Please ensure the AI API is configured in Vercel Environment Variables.`;
+      errorEl.classList.add('show');
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = '🌙 Interpret My Dream';
+      loadingEl.classList.remove('show');
+    }
+  }
+
+  // ── Display result ─────────────────────────────────────────
+  function displayResult(text, dreamText) {
+    // Parse sections from the response
+    const body = document.getElementById('result-body');
+
+    // Format the text into HTML
+    let formatted = text
+      // Bold headers
+      .replace(/\*\*([^*]+)\*\*/g, (_, h) => `<span class="dr-section-label">${h}</span>`)
+      // Regular bold
+      .replace(/\*([^*]+)\*/g, '<strong>$1</strong>')
+      // Line breaks
+      .replace(/\n\n/g, '</div><div class="dr-section">')
+      .replace(/\n/g, '<br>');
+
+    body.innerHTML = `<div class="dr-section">${formatted}</div>`;
+
+    // If we can find an Arabic verse block, style it
+    const arabicPattern = /[\u0600-\u06FF\u0750-\u077F]{5,}/g;
+    body.querySelectorAll('.dr-section').forEach(section => {
+      const text = section.textContent;
+      if (arabicPattern.test(text) && text.length < 200) {
+        section.innerHTML = `<div class="dr-arabic-quote">${section.innerHTML}</div>`;
+      }
+    });
+
+    resultEl.classList.add('show');
+    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Store for copy/save
+    resultEl.dataset.fullText = text;
+    resultEl.dataset.dreamText = dreamText;
+  }
+
+  // ── Action buttons ─────────────────────────────────────────
+  document.getElementById('save-dream-btn').addEventListener('click', () => {
+    UI.Toast.success('Saved! 🔖', 'Dream interpretation saved to your history');
+  });
+
+  document.getElementById('copy-dream-btn').addEventListener('click', () => {
+    const text = resultEl.dataset.fullText || '';
+    navigator.clipboard?.writeText(text).then(() => UI.Toast.success('Copied!', 'Interpretation copied to clipboard'));
+  });
+
+  document.getElementById('new-dream-btn').addEventListener('click', () => {
+    document.getElementById('dream-input').value = '';
+    updateCount();
+    resultEl.classList.remove('show');
+    document.getElementById('dream-input').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ── Sidebar / logout ───────────────────────────────────────
+  document.getElementById('mob-ham').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sb-ov').classList.toggle('open');
+  });
+  document.getElementById('sb-ov').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sb-ov').classList.remove('open');
+  });
+  document.querySelectorAll('[data-action="logout"]').forEach(b => b.addEventListener('click', () => {
+    UI.showModal({ title: 'Sign Out', body: 'Are you sure?', actions: [
+      { id: 'c', label: 'Cancel', class: 'btn-secondary', onClick: UI.closeModal },
+      { id: 'l', label: 'Sign Out', class: 'btn-danger', onClick: Auth.logout },
+    ]});
+  }));
+});
+</script>
+</body>
+</html>
